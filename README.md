@@ -1,18 +1,5 @@
 #  ASL Alphabet Recognition | YOLO11
 
-<p align="center">
-  **Real-Time American Sign Language Alphabet Detection**
-  <br>
-  An object detection system that recognizes static ASL hand gestures using YOLO11.
-</p>
-
-<p align="center">
-  ![Python](https://img.shields.io/badge/Python-3.x-blue?logo=python)
-  ![PyTorch](https://img.shields.io/badge/PyTorch-Deep%20Learning-orange?logo=pytorch)
-  ![YOLO11](https://img.shields.io/badge/Model-YOLO11-purple)
-  ![OpenCV](https://img.shields.io/badge/OpenCV-Computer%20Vision-green?logo=opencv)
-  ![Status](https://img.shields.io/badge/Status-In%20Development-yellow)
-</p>
 
 ---
 
