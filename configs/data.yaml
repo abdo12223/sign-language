@@ -1,13 +1,18 @@
-train: ../train/images
-val: ../valid/images
-test: ../test/images
+# Dataset configuration for Ultralytics YOLO.
+# This file is located at: configs/data.yaml
+# Dataset root is: data/raw/ (relative to this config file).
 
+path: ../data/raw
+
+train: train/images
+val: valid/images
+test: test/images
+
+# The original exported YAML reports 26 classes, but the project README
+# describes 24 static ASL letters (excluding J and Z).
+# Keep the source count for now; verify class IDs and their letter mapping
+# from the actual label files before assigning names or starting training.
 nc: 26
-names: ['-', '- 50- probability of horizontal flip', '- Auto-orientation of pixel data -with EXIF-orientation stripping-', '- Random Gaussian blur of between 0 and 1.25 pixels', '- Random brigthness adjustment of between -25 and -25 percent', '- Random rotation of between -5 and -5 degrees', '- Random shear of between -5- to -5- horizontally and -5- to -5- vertically', '- Randomly crop between 0 and 20 percent of the image', '- Resize to 416x416 -Stretch-', '- annotate- and create datasets', '- collaborate with your team on computer vision projects', '- collect - organize images', '- export- train- and deploy computer vision models', '- understand unstructured image data', '- use active learning to improve your dataset over time', '22', '23', '24', '25', 'American Sign Language Letters - v1 v1', 'It includes 1728 images.', 'Letters are annotated in YOLO v7 PyTorch format.', 'Roboflow is an end-to-end computer vision platform that helps you', 'The following augmentation was applied to create 3 versions of each source image-', 'The following pre-processing was applied to each image-', 'This dataset was exported via roboflow.com on July 13- 2022 at 5-23 PM GMT']
 
-roboflow:
-  workspace: amrutha-fsvv2
-  project: sign-language-detection-wzjfb
-  version: 4346
-  license: CC BY 4.0
-  url: https://universe.roboflow.com/amrutha-fsvv2/sign-language-detection-wzjfb/dataset/4346
+# Do not guess class names here. Ultralytics can use numeric class labels
+# until the class-id-to-letter mapping has been validated.
