@@ -1,0 +1,27 @@
+# Core data analysis
+numpy
+pandas
+
+# Image processing
+opencv-python
+Pillow
+
+# Visualization
+matplotlib
+seaborn
+
+# YOLO11 object detection
+ultralytics
+
+# Configuration
+PyYAML
+
+# Notebooks
+notebook
+ipykernel
+
+# Application
+streamlit
+
+# Testing
+pytest
