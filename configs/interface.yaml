@@ -1,0 +1,29 @@
+# Application / interface configuration
+# Intended for a Streamlit interface that runs inference with the trained model.
+
+application:
+  title: Sign Language Recognition
+  page_layout: wide
+
+model:
+  weights: runs/detect/sign_language_yolov8n/weights/best.pt
+  task: detect
+
+input:
+  image_upload: true
+  webcam: true
+  accepted_image_types:
+    - jpg
+    - jpeg
+    - png
+  camera_index: 0
+
+prediction:
+  confidence_threshold: 0.50
+  iou_threshold: 0.45
+  max_detections: 10
+
+display:
+  show_detected_class: true
+  show_confidence: true
+  show_bounding_boxes: true
