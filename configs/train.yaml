@@ -3,8 +3,8 @@
 # to the Ultralytics YOLO .train() method.
 
 model:
-  architecture: YOLO
-  weights: yolov8n.pt
+  architecture: YOLO11
+  weights: yolo11n.pt
   task: detect
   pretrained: true
 
