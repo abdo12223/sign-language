@@ -1,229 +1,220 @@
-#  ASL Alphabet Recognition | YOLO11
+# ASL Alphabet Recognition with YOLO11
 
+A computer vision project focused on detecting static American Sign Language (ASL) hand gestures and identifying the letter represented in an image or webcam frame.
 
----
+The project uses **YOLO11** for hand-gesture detection. The current work is centered on preparing and validating the dataset, then building a reliable training and evaluation workflow before adding the inference interface.
 
-## Overview
+> **Project status:** In development. The repository structure and configuration files are in place; dataset analysis, model training, evaluation, and the application are still being developed.
 
-This project aims to build a real-time American Sign Language (ASL) alphabet recognition system using **YOLO11**.
+## Project Scope
 
-The model detects hand gestures, identifies the corresponding alphabet letter, and provides a confidence score.
+The first version targets the **24 static letters** of the ASL alphabet. The letters **J** and **Z** are not included in this phase because their signs involve movement.
 
-**Version 1 focuses on 24 static ASL letters**, excluding J and Z because they require movement.
+The intended system will:
 
-## Features
+- Detect a hand sign in an image.
+- Predict the corresponding ASL letter.
+- Return a confidence score with each detection.
+- Support image input and, as a later stage, live webcam input.
 
-- Hand detection using YOLO11.
-- ASL alphabet classification (24 static letters).
-- Custom dataset exploration and preparation.
-- Transfer learning with pretrained YOLO11 weights.
-- Model training and evaluation.
-- Image-based prediction.
-- Real-time webcam detection.
-- Interactive application using Streamlit.
+This version is limited to isolated alphabet signs. It does not aim to translate words, sentences, or continuous signing.
 
-## Tech Stack
+## Model and Tools
 
-| Technology | Purpose |
-|---|---|
-| Python | Core programming |
-| PyTorch | Deep Learning |
-| YOLO11 | Object Detection |
-| Ultralytics | Model training and inference |
-| OpenCV | Image processing and webcam |
-| NumPy & Pandas | Data processing |
-| Matplotlib & Seaborn | Visualization |
-| Scikit-learn | Evaluation metrics |
-| Streamlit | User interface |
-| Pytest | Testing |
+| Tool | Role |
+| --- | --- |
+| Python | Main development language |
+| PyTorch | Deep learning framework used by the YOLO ecosystem |
+| YOLO11 | Hand-gesture object detection |
+| Ultralytics | Model training, validation, and prediction |
+| OpenCV | Image handling and webcam processing |
+| NumPy / Pandas | Data inspection and processing |
+| Matplotlib | Dataset visualization |
+| Streamlit | Planned interface for image and webcam input |
+| Jupyter Notebook | Dataset exploration and experiments |
+| Pytest | Planned tests |
 
-## Project Structure
+## Repository Layout
 
 ```text
 sign-language/
+├── app/
+│   └── streamlit_app.py
 │
 ├── configs/
-│   └── data.yaml
+│   ├── data.yaml
+│   ├── train.yaml
+│   └── interface.yaml
 │
 ├── data/
 │   ├── raw/
-│   ├── processed/
-│ 
+│   │   ├── train/
+│   │   │   ├── images/
+│   │   │   └── labels/
+│   │   ├── valid/
+│   │   │   ├── images/
+│   │   │   └── labels/
+│   │   ├── test/
+│   │   │   ├── images/
+│   │   │   └── labels/
+│   │   └── data.yaml
+│   └── processed/
 │
+├── docs/
 ├── models/
-│   └── weights/
+│   └── README.md
 │
 ├── notebooks/
-│   ├── 01_EDA.ipynb
-│   ├── 02_Training.ipynb
-│   └── 03_Testing.ipynb
+│   ├── EDA.ipynb
+│   └── experiments.ipynb
 │
 ├── runs/
+├── scripts/
+│   ├── check_dataset.py
+│   ├── train.py
+│   ├── validate.py
+│   ├── webcam.py
+│   └── test.py
 │
 ├── src/
-│   └── sign_language/
-│       ├── data/
-│       ├── training/
-│       ├── inference/
-│       ├── utils/
-│       └── config.py
+│   └── signlang/
+│       ├── config.py
+│       ├── data.py
+│       ├── preprocess.py
+│       ├── detector.py
+│       ├── predictor.py
+│       ├── evaluation.py
+│       └── utils.py
 │
 ├── tests/
+│   ├── test_labels.py
+│   └── test_predictor.py
 │
-├── README.md
 ├── requirements.txt
-└── pyproject.toml
+└── README.md
 ```
 
-## Getting Started
+The folders and files provide the project layout. Some modules are currently placeholders and will be implemented as development progresses.
 
-### 1. Clone the Repository
+## Dataset
+
+The dataset is organized in the YOLO object-detection format and is kept locally under `data/raw/`. It is not included in the repository.
+
+Each split follows the same layout:
+
+```text
+train/   valid/   test/
+├── images/
+└── labels/
+```
+
+Each image has a corresponding text annotation. A YOLO annotation line follows this format:
+
+```text
+class_id x_center y_center width height
+```
+
+The bounding-box coordinates are normalized relative to the image dimensions.
+
+### Dataset configuration
+
+The project-level dataset configuration is stored in `configs/data.yaml`. It defines the dataset root and the image directories used for training, validation, and testing.
+
+The original dataset metadata reports **26 classes**, while the first project phase is intended to cover **24 static ASL letters**. The class IDs and their exact letter mapping must be checked against the annotation files before training. Until that check is complete, the class mapping should not be assumed.
+
+Keep the original dataset in `data/raw/`. Any cleaning, conversion, or other derived files should go in `data/processed/` so the source data remains unchanged.
+
+## Configuration Files
+
+| File | Purpose |
+| --- | --- |
+| `configs/data.yaml` | Dataset paths and class metadata |
+| `configs/train.yaml` | YOLO11 model and training settings |
+| `configs/interface.yaml` | Planned prediction and application settings |
+
+These YAML files store settings; they do not run training or start the application by themselves.
+
+## Development Plan
+
+Work is planned in the following order:
+
+1. **Dataset inspection** — check the directory structure, image-label pairs, annotation validity, class distribution, and class-ID mapping.
+2. **Exploratory data analysis** — visualize samples and bounding boxes, inspect image sizes, and identify dataset issues.
+3. **Model training** — train a YOLO11 model using the verified dataset configuration.
+4. **Evaluation** — measure detection performance on the validation and test splits.
+5. **Inference** — run predictions on individual images, then add webcam support.
+6. **Application** — connect the trained model to a Streamlit interface.
+
+## Evaluation
+
+The model will be assessed using detection metrics provided by the Ultralytics validation workflow, including:
+
+- Precision
+- Recall
+- mAP@50
+- mAP@50-95
+- Per-class performance
+
+Inference speed may also be measured when webcam support is added. Results will be documented here after experiments have been completed; no performance figures are reported yet.
+
+## Setup
+
+Clone the repository:
 
 ```bash
 git clone https://github.com/abdo12223/sign-language.git
 cd sign-language
 ```
 
-### 2. Create a Virtual Environment
+Create and activate a virtual environment.
 
-Choose the instructions for your operating system.
-
-#### Linux (Fedora / Ubuntu)
+**Linux (Ubuntu / Fedora):**
 
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
 ```
 
-If `venv` is not installed on Ubuntu/Debian:
-
-```bash
-sudo apt install python3-venv
-```
-
-On Fedora, if needed:
-
-```bash
-sudo dnf install python3
-```
-
-#### Windows (PowerShell)
+**Windows (PowerShell):**
 
 ```powershell
 py -m venv .venv
-.venv\Scripts\Activate.ps1
+.venv\\Scripts\\Activate.ps1
 ```
 
-If PowerShell blocks activation, run:
-
-```powershell
-Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
-```
-
-Then activate again:
-
-```powershell
-.venv\Scripts\Activate.ps1
-```
-
-#### Windows (Command Prompt)
-
-```cmd
-py -m venv .venv
-.venv\Scripts\activate.bat
-```
-
-### 3. Install Dependencies
-
-After activating the virtual environment, run:
+Upgrade pip:
 
 ```bash
 python -m pip install --upgrade pip
+```
+
+Install the project dependencies after they have been added to `requirements.txt`:
+
+```bash
 pip install -r requirements.txt
 ```
 
-### 4. Verify Installation
+For GPU training, install a PyTorch build compatible with your CUDA version by following the [official PyTorch installation guide](https://pytorch.org/get-started/locally/).
 
-```bash
-python -c "import torch, cv2, ultralytics; print('Environment is ready!')"
-```
+> The dependency list and runnable commands will be finalized alongside the training and inference scripts. The current repository is still under development.
 
-## Dataset
+## Current Limitations
 
-The project uses an annotated ASL alphabet dataset exported in YOLO-compatible format.
+- Only static alphabet signs are in scope for the first version.
+- J and Z are excluded from the initial 24-letter scope.
+- The dataset's reported class count and the intended 24-letter mapping still need to be reconciled.
+- Recognition of full words, sentences, and dynamic signs is outside the current scope.
+- Model accuracy and real-time performance have not yet been measured.
 
-Each annotation contains:
+## Future Work
 
-- Class ID: The corresponding alphabet letter.
-- X Center: Normalized horizontal center.
-- Y Center: Normalized vertical center.
-- Width: Normalized bounding box width.
-- Height: Normalized bounding box height.
-
-### Dataset Organization
-
-```text
-data/
-├── raw/
-│   └── asl_alphabet/
-│       ├── train/
-│       ├── valid/
-│       ├── test/
-│       └── data.yaml
-│
-├── processed/
-
-```
-
-The dataset is stored locally and is not included in this repository.
-
-Configure dataset paths and class names in `configs/data.yaml`.
-
-## Development Workflow
-
-The project is organized into the following stages:
-
-| Stage | Description |
-|---|---|
-| 01 - EDA | Explore images, labels, class distribution, and annotations. |
-| 02 - Training | Train and fine-tune the YOLO11 model. |
-| 03 - Testing | Evaluate model performance on unseen data. |
-| 04 - Inference | Predict ASL letters from images and webcam streams. |
-| 05 - Application | Build an interactive recognition interface. |
-
-## Model Evaluation
-
-The model will be evaluated using:
-
-- Precision
-- Recall
-- F1-Score
-- Confusion Matrix
-- mAP@50
-- mAP@50-95
-- Inference Speed (FPS)
-
-## Limitations
-
-- Initial version supports static ASL alphabet gestures.
-- J and Z are excluded because they require motion.
-- Full words, sentences, and continuous sign language translation are outside the current scope.
-- Initial detection is designed for one hand per frame.
-
-## Future Improvements
-
-- Improve generalization across different users and environments.
-- Optimize real-time inference performance.
-- Export the trained model to ONNX.
-- Explore dynamic sign recognition.
-- Extend the system beyond alphabet recognition.
-
-## Project Goal
-
-Build a practical real-time ASL alphabet recognition system that combines object detection and deep learning to make static sign recognition accessible through a webcam or image input.
+- Complete dataset validation and document the class mapping.
+- Train and evaluate the YOLO11 model.
+- Test predictions under different lighting, backgrounds, and hand positions.
+- Add image and webcam inference.
+- Build the Streamlit interface.
+- Explore dynamic sign recognition as a separate extension.
 
 ---
 
-<p align="center">
-  **Built with Python, PyTorch & YOLO11**
-</p>
+**Built with Python, PyTorch, and YOLO11.**
