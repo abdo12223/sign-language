@@ -1,11 +1,17 @@
 import time
 from string import ascii_uppercase
+from pathlib import Path
+import sys
 
 import av
 import streamlit as st
 from PIL import Image
 from streamlit_option_menu import option_menu
 from streamlit_webrtc import webrtc_streamer
+
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 
 from src.inference import InferencePipeline
 
