@@ -1,5 +1,6 @@
-"""MediaPipe hand landmark feature extraction."""
+"""MediaPipe hand landmark extraction and classification."""
 
+from .classifier import LandmarkClassifier
 from .extractor import HandLandmarkExtractor
 
-__all__ = ["HandLandmarkExtractor"]
+__all__ = ["HandLandmarkExtractor", "LandmarkClassifier"]
