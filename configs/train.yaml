@@ -5,7 +5,7 @@ model:
   task: detect
   pretrained: true
 
-data: data/data_training.yaml
+data: configs/data.yaml
 
 training:
   epochs: 50
