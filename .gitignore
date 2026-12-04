@@ -1,1 +1,6 @@
 .venv
+
+# Generated MediaPipe assets and experiment outputs
+models/hand_landmarker.task
+data/processed/landmarks/
+runs/mediapipe_landmarks/
