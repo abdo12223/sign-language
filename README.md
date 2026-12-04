@@ -65,3 +65,7 @@ tests/               Automated tests
 ## Scope and limitations
 
 This version performs detection on individual images or individual video frames. It does not yet perform temporal recognition or translate continuous signing into words and sentences. A temporal smoothing or tracking stage can be added later for webcam presentation, separately from the per-frame model prediction.
+
+## MediaPipe landmark experiment
+
+A separate experimental path extracts 21 hand landmarks (63 normalized values) from the existing YOLO annotation boxes and trains a small PyTorch classifier. It does not change the current YOLO application pipeline. See [the setup and usage guide](docs/mediapipe_landmarks.md).
