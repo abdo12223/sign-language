@@ -187,15 +187,21 @@ elif page == "Live Detection":
 
     def process_frame(frame):
         image_bgr = frame.to_ndarray(format="bgr24")
+        h, w = image_bgr.shape[:2]
+        s = int(min(h, w) * 0.7)
+        x, y = (w - s) // 2, (h - s) // 2
+
         output = pipeline.run(
-            image_bgr,
+            image_bgr[y:y+s, x:x+s].copy(),
             input_format="BGR",
             confidence=confidence,
         )
-        return av.VideoFrame.from_ndarray(
-            output.annotated_image,
-            format="bgr24",
-        )
+
+        view = image_bgr.copy()
+        view[y:y+s, x:x+s] = output.annotated_image
+        view[y:y+2, x:x+s] = view[y+s-2:y+s, x:x+s] = (0, 255, 255)
+        view[y:y+s, x:x+2] = view[y:y+s, x+s-2:x+s] = (0, 255, 255)
+        return av.VideoFrame.from_ndarray(view, format="bgr24")
 
     webrtc_streamer(
         key="live",
