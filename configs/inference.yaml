@@ -1,0 +1,11 @@
+# Inference settings shared by uploaded images and webcam frames.
+model:
+  weights: runs/sign_language_yolo11n/weights/best.pt
+  task: detect
+  image_size: 416
+
+prediction:
+  confidence: 0.40
+  iou: 0.70
+  max_detections: 300
+  device: null
