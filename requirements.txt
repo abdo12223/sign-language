@@ -1,27 +1,13 @@
-# Core data analysis
-numpy
-pandas
-
-# Image processing
+streamlit>=1.50,<2.0
+streamlit-option-menu>=0.4.0
+streamlit-shadcn-ui
+streamlit-extras
+streamlit-webrtc
+ultralytics
 opencv-python
 Pillow
-
-# Visualization
+numpy
+pandas
 matplotlib
 seaborn
-
-# YOLO11 object detection
-ultralytics
-
-# Configuration
 PyYAML
-
-# Notebooks
-notebook
-ipykernel
-
-# Application
-streamlit
-
-# Testing
-pytest

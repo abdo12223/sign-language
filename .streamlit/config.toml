@@ -1,0 +1,16 @@
+[theme]
+base = "dark"
+primaryColor = "#E8A33D"
+backgroundColor = "#121211"
+secondaryBackgroundColor = "#1A1A18"
+textColor = "#EDEBE6"
+borderColor = "#2E2D29"
+showWidgetBorder = true
+baseRadius = "6px"
+font = "'IBM Plex Sans':https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap, sans-serif"
+
+[server]
+maxUploadSize = 20
+
+[client]
+toolbarMode = "minimal"
