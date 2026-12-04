@@ -46,8 +46,10 @@ class InferencePipeline:
         *,
         input_format: ColorOrder = "RGB",
         confidence: float | None = None,
+        image_size: int | None = None,
+        augment: bool = False,
     ) -> InferenceOutput:
-        """Process a PIL image or NumPy frame and return a common output.
+        """Process an image/frame with optional resolution and TTA overrides.
 
         Use input_format='RGB' for RGB arrays and input_format='BGR' for
         OpenCV/WebRTC frames. PIL images are always interpreted as RGB.
@@ -58,6 +60,8 @@ class InferencePipeline:
         raw_result = self.predictor.predict(
             image_bgr=image_bgr,
             confidence=confidence,
+            image_size=image_size,
+            augment=augment,
         )
         inference_time_ms = (perf_counter() - start_time) * 1000
 
