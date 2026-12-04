@@ -1,16 +1,19 @@
-
-import threading
 import time
-from pathlib import Path
 from string import ascii_uppercase
+from pathlib import Path
+import sys
 
 import av
-import numpy as np
 import streamlit as st
-from PIL import Image, ImageOps
+from PIL import Image
 from streamlit_option_menu import option_menu
 from streamlit_webrtc import webrtc_streamer
-from ultralytics import YOLO
+
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from src.inference import InferencePipeline
 
 
 st.set_page_config(
@@ -19,10 +22,6 @@ st.set_page_config(
     layout="wide",
     initial_sidebar_state="expanded",
 )
-
-# sign-language/app/streamlit_app.py -> sign-language/
-ROOT = Path(__file__).resolve().parents[1]
-MODEL_PATH = ROOT / "runs" / "sign_language_yolo11n" / "weights" / "best.pt"
 
 ACCENT = "#E8A33D"
 TEXT = "#EDEBE6"
@@ -63,26 +62,15 @@ def page_header(title, subtitle):
 
 
 @st.cache_resource
-def load_model():
-    # One model is shared by all sessions, so guard it with a lock
-    return YOLO(MODEL_PATH), threading.Lock()
+def load_pipeline():
+    return InferencePipeline()
 
 
-def detect(image, confidence):
-    with lock:
-        return model.predict(
-            source=image,
-            conf=confidence,
-            imgsz=640,
-            verbose=False
-        )[0]
-
-
-if not MODEL_PATH.exists():
-    st.error(f"Model file not found: {MODEL_PATH}")
+try:
+    pipeline = load_pipeline()
+except (FileNotFoundError, ValueError, RuntimeError) as error:
+    st.error(f"Could not initialize the inference pipeline: {error}")
     st.stop()
-
-model, lock = load_model()
 
 
 # ---------- Sidebar ----------
@@ -145,10 +133,7 @@ if page == "Dashboard":
     )
 
     st.subheader("Alphabet")
-    cells = "".join(
-        f"<div>{c}</div>"
-        for c in ascii_uppercase
-    )
+    cells = "".join(f"<div>{letter}</div>" for letter in ascii_uppercase)
     st.markdown(f'<div class="letters">{cells}</div>', unsafe_allow_html=True)
 
 
@@ -167,25 +152,30 @@ elif page == "Image Analysis":
         confidence = st.slider("Minimum confidence", 0.05, 0.95, 0.40, 0.05)
 
     if uploaded_file:
-        image = ImageOps.exif_transpose(Image.open(uploaded_file)).convert("RGB")
-        image = np.asarray(image)[:, :, ::-1].copy()
+        try:
+            image = Image.open(uploaded_file)
+            output = pipeline.run(image, confidence=confidence)
+            preview.image(
+                output.annotated_image,
+                channels="BGR",
+                width="stretch",
+            )
 
-        start = time.perf_counter()
-        result = detect(image, confidence)
-        elapsed = (time.perf_counter() - start) * 1000
-
-        preview.image(result.plot(), channels="BGR", width="stretch")
-
-        with right:
-            if len(result.boxes):
-                best = max(result.boxes, key=lambda box: float(box.conf))
-                with st.container(border=True):
-                    first, second = st.columns(2)
-                    first.metric("Sign", result.names[int(best.cls)])
-                    second.metric("Confidence", f"{float(best.conf):.0%}")
-                st.caption(f"Processed in {elapsed:.0f} ms")
-            else:
-                st.info("No sign detected. Try a clearer photo or lower the minimum.")
+            with right:
+                best = output.primary_detection
+                if best is not None:
+                    with st.container(border=True):
+                        first, second = st.columns(2)
+                        first.metric("Sign", best.label)
+                        second.metric("Confidence", f"{best.confidence:.0%}")
+                    st.caption(f"Processed in {output.inference_time_ms:.0f} ms")
+                    st.caption(f"Detections: {len(output.detections)}")
+                else:
+                    st.info(
+                        "No sign detected. Try a clearer photo or lower the minimum."
+                    )
+        except (OSError, TypeError, ValueError, RuntimeError) as error:
+            st.error(f"Could not process this image: {error}")
 
 
 # ---------- Live Detection ----------
@@ -196,9 +186,16 @@ elif page == "Live Detection":
     confidence = st.slider("Minimum confidence", 0.05, 0.95, 0.40, 0.05)
 
     def process_frame(frame):
-        image = frame.to_ndarray(format="bgr24")
-        result = detect(image, confidence)
-        return av.VideoFrame.from_ndarray(result.plot(), format="bgr24")
+        image_bgr = frame.to_ndarray(format="bgr24")
+        output = pipeline.run(
+            image_bgr,
+            input_format="BGR",
+            confidence=confidence,
+        )
+        return av.VideoFrame.from_ndarray(
+            output.annotated_image,
+            format="bgr24",
+        )
 
     webrtc_streamer(
         key="live",

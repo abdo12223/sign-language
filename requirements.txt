@@ -11,3 +11,4 @@ pandas
 matplotlib
 seaborn
 PyYAML
+pytest>=8.0,<9.0

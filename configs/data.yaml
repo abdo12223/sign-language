@@ -1,18 +1,36 @@
-# Dataset configuration for Ultralytics YOLO.
-# This file is located at: configs/data.yaml
-# Dataset root is: data/raw/ (relative to this config file).
-
+# Dataset configuration matching the class mapping used for training.
 path: ../data/raw
 
 train: train/images
 val: valid/images
 test: test/images
 
-# The original exported YAML reports 26 classes, but the project README
-# describes 24 static ASL letters (excluding J and Z).
-# Keep the source count for now; verify class IDs and their letter mapping
-# from the actual label files before assigning names or starting training.
 nc: 26
 
-# Do not guess class names here. Ultralytics can use numeric class labels
-# until the class-id-to-letter mapping has been validated.
+names:
+  0: B
+  1: Q
+  2: N
+  3: V
+  4: U
+  5: S
+  6: T
+  7: R
+  8: O
+  9: H
+  10: E
+  11: F
+  12: I
+  13: G
+  14: J
+  15: W
+  16: X
+  17: Y
+  18: Z
+  19: A
+  20: K
+  21: L
+  22: D
+  23: P
+  24: M
+  25: C
