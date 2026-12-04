@@ -1,1 +1,10 @@
 .venv
+# Python cache
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# MediaPipe generated files
+models/hand_landmarker.task
+data/processed/landmarks/
+runs/mediapipe_landmarks/
