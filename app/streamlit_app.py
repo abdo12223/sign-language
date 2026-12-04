@@ -1,9 +1,11 @@
+
 import threading
 import time
 from pathlib import Path
 from string import ascii_uppercase
 
 import av
+import numpy as np
 import streamlit as st
 from PIL import Image, ImageOps
 from streamlit_option_menu import option_menu
@@ -68,7 +70,12 @@ def load_model():
 
 def detect(image, confidence):
     with lock:
-        return model.predict(image, conf=confidence, verbose=False)[0]
+        return model.predict(
+            source=image,
+            conf=confidence,
+            imgsz=640,
+            verbose=False
+        )[0]
 
 
 if not MODEL_PATH.exists():
@@ -161,6 +168,7 @@ elif page == "Image Analysis":
 
     if uploaded_file:
         image = ImageOps.exif_transpose(Image.open(uploaded_file)).convert("RGB")
+        image = np.asarray(image)[:, :, ::-1].copy()
 
         start = time.perf_counter()
         result = detect(image, confidence)
@@ -188,7 +196,8 @@ elif page == "Live Detection":
     confidence = st.slider("Minimum confidence", 0.05, 0.95, 0.40, 0.05)
 
     def process_frame(frame):
-        result = detect(frame.to_ndarray(format="bgr24"), confidence)
+        image = frame.to_ndarray(format="bgr24")
+        result = detect(image, confidence)
         return av.VideoFrame.from_ndarray(result.plot(), format="bgr24")
 
     webrtc_streamer(
