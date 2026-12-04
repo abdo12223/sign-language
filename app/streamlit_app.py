@@ -1,5 +1,4 @@
 import time
-from pathlib import Path
 from string import ascii_uppercase
 
 import av
@@ -17,9 +16,6 @@ st.set_page_config(
     layout="wide",
     initial_sidebar_state="expanded",
 )
-
-ROOT = Path(__file__).resolve().parents[1]
-INFERENCE_CONFIG = ROOT / "configs" / "inference.yaml"
 
 ACCENT = "#E8A33D"
 TEXT = "#EDEBE6"
