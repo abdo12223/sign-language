@@ -151,29 +151,74 @@ elif page == "Image Analysis":
     with right:
         confidence = st.slider("Minimum confidence", 0.05, 0.95, 0.40, 0.05)
 
+    compare_settings = st.checkbox(
+        "Compare inference settings (416, 640, 640 + TTA)",
+        help="Runs the same uploaded image through all three settings for comparison.",
+    )
+
     if uploaded_file:
         try:
             image = Image.open(uploaded_file)
-            output = pipeline.run(image, confidence=confidence)
-            preview.image(
-                output.annotated_image,
-                channels="BGR",
-                width="stretch",
-            )
 
-            with right:
-                best = output.primary_detection
-                if best is not None:
-                    with st.container(border=True):
-                        first, second = st.columns(2)
-                        first.metric("Sign", best.label)
-                        second.metric("Confidence", f"{best.confidence:.0%}")
-                    st.caption(f"Processed in {output.inference_time_ms:.0f} ms")
-                    st.caption(f"Detections: {len(output.detections)}")
-                else:
-                    st.info(
-                        "No sign detected. Try a clearer photo or lower the minimum."
+            if compare_settings:
+                comparisons = [
+                    ("416 (current)", 416, False),
+                    ("640", 640, False),
+                    ("640 + TTA", 640, True),
+                ]
+                outputs = [
+                    (
+                        label,
+                        pipeline.run(
+                            image,
+                            confidence=confidence,
+                            image_size=image_size,
+                            augment=augment,
+                        ),
                     )
+                    for label, image_size, augment in comparisons
+                ]
+
+                columns = st.columns(3)
+                for column, (label, output) in zip(columns, outputs):
+                    with column:
+                        st.subheader(label)
+                        st.image(
+                            output.annotated_image,
+                            channels="BGR",
+                            width="stretch",
+                        )
+                        best = output.primary_detection
+                        if best is not None:
+                            st.metric("Predicted sign", best.label)
+                            st.metric("Confidence", f"{best.confidence:.0%}")
+                        else:
+                            st.warning("No sign detected")
+                        st.caption(
+                            f"{output.inference_time_ms:.0f} ms · "
+                            f"{len(output.detections)} detection(s)"
+                        )
+            else:
+                output = pipeline.run(image, confidence=confidence)
+                preview.image(
+                    output.annotated_image,
+                    channels="BGR",
+                    width="stretch",
+                )
+
+                with right:
+                    best = output.primary_detection
+                    if best is not None:
+                        with st.container(border=True):
+                            first, second = st.columns(2)
+                            first.metric("Sign", best.label)
+                            second.metric("Confidence", f"{best.confidence:.0%}")
+                        st.caption(f"Processed in {output.inference_time_ms:.0f} ms")
+                        st.caption(f"Detections: {len(output.detections)}")
+                    else:
+                        st.info(
+                            "No sign detected. Try a clearer photo or lower the minimum."
+                        )
         except (OSError, TypeError, ValueError, RuntimeError) as error:
             st.error(f"Could not process this image: {error}")
 
