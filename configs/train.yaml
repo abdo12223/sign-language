@@ -1,22 +1,19 @@
-# Training configuration
-# The training script/notebook should load this file and pass these values
-# to the Ultralytics YOLO .train() method.
-
+# Training configuration aligned with runs/sign_language_yolo11n/args.yaml.
 model:
   architecture: YOLO11
   weights: yolo11n.pt
   task: detect
   pretrained: true
 
-data: configs/data.yaml
+data: data/data_training.yaml
 
 training:
-  epochs: 100
-  imgsz: 640
+  epochs: 50
+  imgsz: 416
   batch: 16
-  device: null       # null lets Ultralytics select an available device
-  workers: 4
-  patience: 20
+  device: "0"
+  workers: 2
+  patience: 10
   seed: 42
   deterministic: true
   amp: true
@@ -24,15 +21,16 @@ training:
 
 optimizer:
   name: auto
-  learning_rate: null  # use the optimizer's default when null
+  learning_rate: null
 
 validation:
   enabled: true
   plots: true
+  split: val
 
 saving:
-  project: runs/detect
-  name: sign_language_yolov8n
+  project: runs
+  name: sign_language_yolo11n
   save: true
   save_period: -1
   exist_ok: false
