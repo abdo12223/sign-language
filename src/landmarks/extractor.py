@@ -3,10 +3,7 @@
 from pathlib import Path
 from urllib.request import urlretrieve
 
-import mediapipe as mp
 import numpy as np
-from mediapipe.tasks import python
-from mediapipe.tasks.python import vision
 
 MODEL_URL = (
     "https://storage.googleapis.com/mediapipe-models/hand_landmarker/"
@@ -39,6 +36,11 @@ class HandLandmarkExtractor:
     """Run MediaPipe HandLandmarker on RGB image crops."""
 
     def __init__(self, model_path: str | Path = "models/hand_landmarker.task"):
+        import mediapipe as mp
+        from mediapipe.tasks import python
+        from mediapipe.tasks.python import vision
+
+        self._mp = mp
         self.model_path = download_model(model_path)
         options = vision.HandLandmarkerOptions(
             base_options=python.BaseOptions(model_asset_path=str(self.model_path)),
@@ -54,7 +56,7 @@ class HandLandmarkExtractor:
         if image_rgb.ndim != 3 or image_rgb.shape[2] != 3:
             raise ValueError("Expected an RGB image with shape (height, width, 3).")
         image_rgb = np.ascontiguousarray(image_rgb, dtype=np.uint8)
-        image = mp.Image(image_format=mp.ImageFormat.SRGB, data=image_rgb)
+        image = self._mp.Image(image_format=self._mp.ImageFormat.SRGB, data=image_rgb)
         result = self._landmarker.detect(image)
         if not result.hand_landmarks:
             return None
